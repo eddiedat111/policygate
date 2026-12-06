@@ -200,7 +200,7 @@ function renderTrace(ev) {
     agent_start: `▶ <b>${ev.agent}</b> ← "${ev.request}"`,
     agent_done: `✔ <b>${ev.agent}</b> → "${ev.text}"`,
     action_call: `⚙ action <b>${ev.action}</b> ${JSON.stringify(ev.args)}`,
-    action_result: `⚙ <b>${ev.action}</b> result: ${JSON.stringify(ev.result).slice(0, 160)}`,
+    action_result: `⚙ <b>${ev.action}</b> result: ${(JSON.stringify(ev.result) ?? "").slice(0, 160)}`,
     action_cancelled: `✋ <b>${ev.action}</b> declined by visitor`,
     action_error: `⚠ <b>${ev.action}</b> error: ${ev.error}`,
     consent: `🔐 consent for ${ev.origin}: ${ev.approved ? "approved" : "declined"}`,
