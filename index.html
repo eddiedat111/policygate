@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyGate — safe agent-to-agent commerce</title>
+<meta name="description" content="A spending agent buys from a peer store site, but every purchase must pass a Policy agent: per-transaction cap, daily cap, cooldown, merchant allowlist — with explainable diagnostic bits and an auditable receipt for every attempt.">
+<link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🛡️ <strong>PolicyGate</strong> <span class="tag">safe agent-to-agent commerce</span></div>
+  <div class="mode-badge" id="modeBadge">Demo mode — no key needed</div>
+</header>
+
+<main class="grid">
+  <section class="card chat-card">
+    <h2>Ask PolicyGate</h2>
+    <p class="hint">A spending agent shops at the peer <a href="./store/" target="_blank" rel="noopener">PolicyGate Store</a> site. Every purchase is judged by the Policy agent first — the model proposes, the code decides.</p>
+    <div class="chips" id="chips"></div>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" type="text" placeholder="e.g. Buy the API Credits Pack" autocomplete="off">
+      <button type="submit" id="sendBtn">Send</button>
+    </form>
+    <details class="settings">
+      <summary>⚙ AI model settings (bring your own key)</summary>
+      <p class="hint">Demo mode runs a deterministic scripted model in your browser. Switch to a real LLM with any OpenAI-compatible router — your key stays in this browser and is sent only to that router.</p>
+      <label>Router base URL <input id="byokUrl" type="url" placeholder="https://api.otari.ai/api/v1"></label>
+      <label>Model <input id="byokModel" type="text" placeholder="alibaba/qwen3.8-flash"></label>
+      <label>API key <input id="byokKey" type="password" placeholder="sk-…"></label>
+      <div class="row">
+        <button id="byokSave" type="button">Save and use LLM</button>
+        <button id="byokClear" type="button" class="ghost">Back to demo mode</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Spending policy</h2>
+    <p class="hint">Rules the Policy agent enforces. Edit and apply — the next purchase is judged by the new rules.</p>
+    <label>Per-transaction cap (USD, 0 = unlimited) <input id="polPerTx" type="number" min="0" step="1"></label>
+    <label>Daily cap (USD / 24h, 0 = unlimited) <input id="polDaily" type="number" min="0" step="1"></label>
+    <label>Cooldown between purchases (seconds) <input id="polCooldown" type="number" min="0" step="1"></label>
+    <label class="check"><input id="polAllowlistOn" type="checkbox"> Merchant allowlist enabled</label>
+    <label>Allowlisted merchants (comma-separated) <input id="polAllowlist" type="text"></label>
+    <button id="polApply" type="button">Apply policy</button>
+    <div class="bits-legend">
+      <strong>Diagnostic bits:</strong>
+      <span class="bit">1 per-tx cap</span><span class="bit">2 daily cap</span><span class="bit">4 cooldown</span><span class="bit">8 not allowlisted</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Budget status</h2>
+    <div class="budget" id="budgetBox">—</div>
+  </section>
+
+  <section class="card wide">
+    <h2>Audit log <button id="verifyBtn" type="button" class="ghost small">Verify hash chain</button> <span id="verifyOut" class="hint"></span></h2>
+    <div class="audit-wrap">
+      <table class="audit" id="auditTable">
+        <thead><tr><th>#</th><th>Time</th><th>Item</th><th>Merchant</th><th>Amount</th><th>Outcome</th><th>Bits / reasons</th><th>Order</th></tr></thead>
+        <tbody><tr><td colspan="8" class="hint">No purchase attempts yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Agent trace</h2>
+    <p class="hint">Observable execution: agent calls, peer contact, consent and action results. Private context (policy, budget) is never sent to the peer.</p>
+    <ol class="trace" id="traceLog"></ol>
+  </section>
+</main>
+
+<footer class="footer">
+  PolicyGate is a demo for the Open Agentic Web Challenge. No real money moves.
+  Published artifacts: <a href="./agent-manifest.json">agent-manifest.json</a> ·
+  <a href="./policygate.network.json">policygate.network.json</a> ·
+  <a href="./links.json">links.json</a> ·
+  <a href="./store/agent-manifest.json">store manifest</a>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalBody"></p>
+    <div class="row end">
+      <button id="modalDecline" type="button" class="ghost">Decline</button>
+      <button id="modalApprove" type="button">Approve</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

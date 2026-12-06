@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyGate Store — a peer agentic site</title>
+<meta name="description" content="A small store selling agent services. Other sites' agents can browse the catalog, get quotes and place demo orders through its published agent network.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🏪 <strong>PolicyGate Store</strong> <span class="tag">a peer agentic site</span></div>
+  <div class="mode-badge">Callable by other agents</div>
+</header>
+<main class="grid">
+  <section class="card wide">
+    <h2>Catalog</h2>
+    <p class="hint">This store publishes an agent network (<a href="./policygate_store.network.json">policygate_store.network.json</a>) so agents on other sites can browse, get quotes and place demo orders. The <a href="../">PolicyGate</a> spending agent shops here — after its Policy agent approves.</p>
+    <div id="catalog" class="audit-wrap">Loading…</div>
+  </section>
+  <section class="card wide">
+    <h2>Published artifacts</h2>
+    <p class="hint">
+      <a href="./agent-manifest.json">agent-manifest.json</a> ·
+      <a href="./policygate_store.network.json">policygate_store.network.json</a> ·
+      <a href="./catalog.json">catalog.json</a><br>
+      Peer URL for other sites: <code>…/store/policygate_store</code> (manifest resolved at <code>…/store/agent-manifest.json</code>).
+    </p>
+  </section>
+</main>
+<script type="module">
+  const res = await fetch("./catalog.json");
+  const catalog = await res.json();
+  document.getElementById("catalog").innerHTML =
+    `<table class="audit"><thead><tr><th>Item</th><th>Price</th><th>Merchant</th><th>Stock</th><th>About</th></tr></thead><tbody>` +
+    catalog.items.map(i =>
+      `<tr><td>${i.name}</td><td>$${i.price.toFixed(2)}</td><td>${i.merchant}</td><td>${i.stock}</td><td>${i.description}</td></tr>`
+    ).join("") + `</tbody></table>`;
+</script>
+</body>
+</html>
